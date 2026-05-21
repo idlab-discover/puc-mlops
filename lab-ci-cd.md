@@ -1,0 +1,104 @@
+# MLOps - CI/CD
+
+## What are we building?
+
+The goal of the lab is an introduction on how to manage the lifecycle of an (ML) application. Starting from a developer committing code to a code repository all the way to staging and production where the code is ready to be used and/or tested.
+
+Our final architecture looks like this:
+
+![final architecture](./images/final-architecture.png)
+
+The lab in multiple parts. First we will go into the setup of the lab. Then we will implement the continuous integration part and finally we will cover continuous delivery. 
+
+## Part 0: Exploring the repositories
+
+A Github organization has been set up and you can see two repositories available to your account.
+
+### mlops-app-X
+
+This repository stores the code for the application and or models and has the following structure:
+```
+mlops-test
+├── app
+│   ├── config.json
+│   ├── datasplitter.py
+│   ├── main.py
+│   ├── requirements.txt
+│   └── test_config.py
+├── Dockerfile
+└── README.md
+```
+The `app` directory stores all application code and tests while the `Dockerfile` is used to build the application. 
+
+### mlops-deploy-X
+```
+mlops-deploy
+|-- kubernetes
+    |-- deployment.yaml
+    |-- service.yaml
+```
+The `kubernetes` directory stores all manifests needed to deploy the app to a k8s cluster.
+
+## Part 1: Continuous Integration
+
+### Goal
+In part one we will take a look at how we can use [Github Actions](https://docs.github.com/en/actions) to automatically run our test suite and create container images of specific releases.
+
+Github Actions is a solution specific to Github but many similar solutions exists and they usually operate in the same way. They use a common configuration file or directory which describes the desired CI/CD actions that should be followed when certain events occur inside the repository. For Github Actions this is a hidden `.github/workflows` directory located in the root of the repository.
+
+Before we get started with using the Github Actions framework we have to go over some of the basic concepts.
+
+![Github Actions Concepts](./images/actions-concepts.png)
+moet ik wel om 16u ten laatste door.
+Goed idee om de koppen even samen te steken inderdaad.
+- `Workflow`
+- `Job`
+- `Step`
+
+A more in depth explanation of these terms can be found in the [official documentation](https://docs.github.com/en/actions/get-started/understand-github-actions).
+
+### Workflow 1: testing
+
+![Workflow 1 - testing](./images/test-workflow.png)
+
+Let's start by creating a testing workflow. Github provides a basic template from which you can start. In the Github repository, navigate to the `Actions` tab and click the `New workflow` button. In the search bar enter `python` and chose the `Python application` config. Most of the config can be kept and their meaning can be found in the (reference)[https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax]. 
+
+One thing we have to change is where the job is run. For this workshop we are hosting runners on our infrastructure and these are available to every repository inside the organization. You can see the different runners by looking into the actions tab and selecting `Runners` in the column on the left. There you can see two types of runners, ones that Github provides which have on use limitations and or locked behind a subscription, and self-hosted runners. In the self-hosted runners tab you should see a list with available runners which are waiting for jobs to execute. 
+
+👉 Update the workflow manifest to select the runner to our self-hosted pool.
+
+```yaml
+jobs:
+  build:
+
+    runs-on: self-hosted
+```
+
+The `runs-on` field expects a label, so do not use the name of a runner but use the label `self-hosted`. You can save this workflow and check if it is working by pushing a commit to the main branch. Once committed you will see a new entry in the `Actions` tab showing the execution of the workflow.
+
+### Workflow 2: Packaging the application
+
+![Workflow 2 - Release](./images/release-workflow.png)
+
+Next we will create a new workflow, we will call this workflow `release`. This workflow runs when we want to publish a new version of the application in contrary to the previous test workflow which should run on each commit. To implement this git has the concept of "tagging". A tag can be added to a commit and indicates a new release point of the codebase. The [git docs](https://git-scm.com/book/en/v2/Git-Basics-Tagging) describe how tagging works by using the cli. For now we just want our application tests to run and a docker image to be build and pushed to our private container registry.
+
+👉 Create a new release workflow. You can start from the workflow template `Publish Docker Container`. 
+
+> [!NOTE]
+> if you start from the workflow template, remove the cosign step.
+
+The template provides a good start but requires changes to fit our use case. If we look at when the workflow is running, the template generates the following config:
+```yaml
+on:
+  schedule:
+    - cron: '39 22 * * *'
+  push:
+    branches: [ "main" ]
+    # Publish semver tags as releases.
+    tags: [ 'v*.*.*' ]
+  pull_request:
+    branches: [ "main" ]
+```
+This workflow runs on three different events. Firstly, it runs on a set schedule, utilizing the concept of "nightly builds" where your application is packaged each day and can be released as a "bleeding edge" release. This is quite useful when users are experimenting with new features and require the latest fixes and commits to the codebase. The seconds event is when the main branch receives a new commit, this can be a normal commit or a pull request. Finally the workflow is executed when a new tag is set. The tag has a set format like `v1.2.3`.
+
+
