@@ -49,8 +49,6 @@ Github Actions is a solution specific to Github but many similar solutions exist
 Before we get started with using the Github Actions framework we have to go over some of the basic concepts.
 
 ![Github Actions Concepts](./images/actions-concepts.png)
-moet ik wel om 16u ten laatste door.
-Goed idee om de koppen even samen te steken inderdaad.
 - `Workflow`
 - `Job`
 - `Step`
