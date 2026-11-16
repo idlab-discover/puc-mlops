@@ -2,19 +2,19 @@
 
 ## What are we building?
 
-The goal of the lab is an introduction on how to manage the lifecycle of an (ML) application. Starting from a developer committing code to a code repository all the way to staging and production where the code is ready to be used and/or tested.
+The goal of the lab is an introduction on how to use the Github Actions framework to manage the lifecycle of an (ML) application. Starting from a developer committing code to a code repository all the way to staging and production where the code is ready to be used and/or tested.
 
-Our final architecture looks like this:
+The architecture you will built looks like this:
 
 ![final architecture](./images/final-architecture.png)
 
-The lab in multiple parts. First we will go into the setup of the lab. Then we will implement the continuous integration part and finally we will cover continuous delivery. 
+The lab is split into multiple sections were we will built the CI/CD pipeline step by step. We will start from a small python application and setup automated test runs. Secondly, once the application is ready for release a new container image will be built and pushed to a remote container registry. Lastly we will write new deployment files to run the newly released application on a Kubernetes platform. 
 
-## Part 0: Exploring the repositories
+## Section 0: Exploring the repositories
 
 A Github organization has been set up and you can see two repositories available to your account.
 
-### mlops-app-X
+### Repository mlops-app-USERNAME
 
 This repository stores the code for the application and or models and has the following structure:
 ```
@@ -30,7 +30,7 @@ mlops-test
 ```
 The `app` directory stores all application code and tests while the `Dockerfile` is used to build the application. 
 
-### mlops-deploy-X
+### Repository mlops-deploy-USERNAME
 ```
 mlops-deploy
 |-- kubernetes
@@ -39,21 +39,25 @@ mlops-deploy
 ```
 The `kubernetes` directory stores all manifests needed to deploy the app to a k8s cluster.
 
-## Part 1: Continuous Integration
+## Section 1: Continuous Integration
 
 ### Goal
-In part one we will take a look at how we can use [Github Actions](https://docs.github.com/en/actions) to automatically run our test suite and create container images of specific releases.
+In this section we will take a look at how we can use [Github Actions](https://docs.github.com/en/actions) to automatically run our test suite.
 
 Github Actions is a solution specific to Github but many similar solutions exists and they usually operate in the same way. They use a common configuration file or directory which describes the desired CI/CD actions that should be followed when certain events occur inside the repository. For Github Actions this is a hidden `.github/workflows` directory located in the root of the repository.
 
 Before we get started with using the Github Actions framework we have to go over some of the basic concepts.
 
 ![Github Actions Concepts](./images/actions-concepts.png)
-- `Workflow`
-- `Job`
-- `Step`
+- **Event**: something that happens in your repository (push request, commit, tag, ...) and triggers a workflow.
+- **Workflow**: an automated process defined in a YAML file in `.github/workflows/`. It contains one or more jobs.
+- **Job**: a set of steps that runs on one runner. Jobs run in parallel by default.
+- **Step**: a single task in a job, either a shell command or a reusable action.
+- **Runner**: a machine which runs workflows.
 
 A more in depth explanation of these terms can be found in the [official documentation](https://docs.github.com/en/actions/get-started/understand-github-actions).
+
+We will create two workflows, a testing workflow and release workflow. The testing workflow will be ran on every commit and with each release. The release workflow will only run when we set a new application version tag and will call the testing workflow to first check if the version passes the testing suite before releasing and deploying.
 
 ### Workflow 1: testing
 
@@ -74,9 +78,12 @@ jobs:
 
 The `runs-on` field expects a label, so do not use the name of a runner but use the label `self-hosted`. You can save this workflow and check if it is working by pushing a commit to the main branch. Once committed you will see a new entry in the `Actions` tab showing the execution of the workflow.
 
-### Workflow 2: Packaging the application
+## Section 2: Continuous Deployment
 
 ![Workflow 2 - Release](./images/release-workflow.png)
+
+### Release Workflow (1): Packaging the application
+
 
 Next we will create a new workflow, we will call this workflow `release`. This workflow runs when we want to publish a new version of the application in contrary to the previous test workflow which should run on each commit. To implement this git has the concept of "tagging". A tag can be added to a commit and indicates a new release point of the codebase. The [git docs](https://git-scm.com/book/en/v2/Git-Basics-Tagging) describe how tagging works by using the cli. For now we just want our application tests to run and a docker image to be build and pushed to our private container registry.
 
@@ -99,4 +106,8 @@ on:
 ```
 This workflow runs on three different events. Firstly, it runs on a set schedule, utilizing the concept of "nightly builds" where your application is packaged each day and can be released as a "bleeding edge" release. This is quite useful when users are experimenting with new features and require the latest fixes and commits to the codebase. The seconds event is when the main branch receives a new commit, this can be a normal commit or a pull request. Finally the workflow is executed when a new tag is set. The tag has a set format like `v1.2.3`.
 
+### Release Workflow (2): Deploying the application
 
+The final step of the release workflow is deploying the latest version of the application. To test this we will deploy the application on a Kubernetes cluster. Running the application on Kubernetes is done by updating a deployment file in your `mlops-deploy-USERNAME` repository. On each release, update the version of the container image and push the changes to the repository.
+
+On the Kubernetes there is a GitOps process running using ArgoCD which will automatically deploy the changes to the cluster.
