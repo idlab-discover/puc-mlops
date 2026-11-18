@@ -90,9 +90,9 @@ Next we will create a new workflow, we will call this workflow `release`. This w
 👉 Create a new release workflow. You can start from the workflow template `Publish Docker Container`. 
 
 > [!NOTE]
-> if you start from the workflow template, remove the cosign step.
+> if you start from the workflow template, remove the `Install cosign`, `Extract Docker metadata` and `Sign the published Docker image` steps.
 
-The template provides a good start but requires changes to fit our use case. If we look at when the workflow is running, the template generates the following config:
+The template provides a good start but requires changes to fit our use case. Let's start with the first field in the workflow `on`. This says when the workflow has to run and gives us a example configuration:
 ```yaml
 on:
   schedule:
@@ -105,6 +105,28 @@ on:
     branches: [ "main" ]
 ```
 This workflow runs on three different events. Firstly, it runs on a set schedule, utilizing the concept of "nightly builds" where your application is packaged each day and can be released as a "bleeding edge" release. This is quite useful when users are experimenting with new features and require the latest fixes and commits to the codebase. The seconds event is when the main branch receives a new commit, this can be a normal commit or a pull request. Finally the workflow is executed when a new tag is set. The tag has a set format like `v1.2.3`.
+
+👉 Change the `on` field to only run when a new tag `"v*"` is pushed.
+
+The second field is the `env` config. This set the environment variables which can be referenced in the workflow steps. We will not use a public container registry such as Dockerhub but use our own hosted Harbor registry located at mlopslab.ilabt.imec.be:444. You will need to set three environment variables:
+- `HARBOR_SERVER`: the url to the Harbor container registry, you can set this to `mlopslab.ilabt.imec.be:444`.
+- `HARBOR_REPO`: TODO what should this be?
+- `IMAGE_NAME`: use the name of the github repository as the name of the image. 
+
+TODO explain contexts and link to the needed context reference docs: https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#github-context 
+
+TODO image name will probably only work with all lowercase repo names! testing needed
+
+TODO login info for harbor?
+
+👉 Set the three environment variables.
+
+TODO current workflow hardcoded the username and password, need to be set via secrets and the changed in the `Log in to container registry` step.
+
+👉 Set the Harbor login credentials via secrets and use them in the `Log in to container registry` step.
+
+TODO show them how to check if the workflow works until this point.
+
 
 ### Release Workflow (2): Deploying the application
 
