@@ -117,14 +117,13 @@ TODO explain contexts and link to the needed context reference docs: https://doc
 
 TODO image name will probably only work with all lowercase repo names! testing needed
 
-TODO login info for harbor?
-
 👉 Set the three environment variables.
 
 TODO explain `needs` keyword.
 
 👉 Ensure that the `test` workflow runs first and need to succeed before running the release steps.
 
+TODO login info for harbor?
 TODO current workflow hardcoded the username and password, need to be set via secrets and the changed in the `Log in to container registry` step.
 
 👉 Set the Harbor login credentials via secrets and use them in the `Log in to container registry` step.
