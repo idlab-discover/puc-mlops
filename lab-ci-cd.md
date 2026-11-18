@@ -136,3 +136,5 @@ TODO show them how to check if the workflow works until this point.
 The final step of the release workflow is deploying the latest version of the application. To test this we will deploy the application on a Kubernetes cluster. Running the application on Kubernetes is done by updating a deployment file in your `mlops-deploy-USERNAME` repository. On each release, update the version of the container image and push the changes to the repository.
 
 On the Kubernetes there is a GitOps process running using ArgoCD which will automatically deploy the changes to the cluster.
+
+TODO discuss environment cleanup + implications of runner user and leftover files in other locations than working dir
