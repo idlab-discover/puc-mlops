@@ -137,3 +137,51 @@ The final step of the release workflow is deploying the latest version of the ap
 On the Kubernetes there is a GitOps process running using ArgoCD which will automatically deploy the changes to the cluster.
 
 TODO discuss environment cleanup + implications of runner user and leftover files in other locations than working dir
+
+### Self-hosted runner security
+TODO:
+- Minimize use of files outside the working directory, even ~/
+- Cleanup job/step
+- Build images?
+- Compare DooD, Buildah, Buildkit
+- Running in build container: change example code below for our deployment
+```
+jobs:
+  build:
+    runs-on: self-hosted
+    container:
+      image: quay.io/buildah/stable:latest
+      options: --security-opt seccomp=unconfined --security-opt apparmor=unconfined
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        run: |
+          buildah login -u "${{ github.actor }}" -p "${{ secrets.GITHUB_TOKEN }}" ghcr.io
+
+      - name: Build and push image
+        run: |
+          buildah bud \
+            --storage-driver=vfs \
+            --isolation=chroot \
+            -t "ghcr.io/${{ github.repository }}:latest" \
+            .
+          buildah push --storage-driver=vfs "ghcr.io/${{ github.repository }}:latest"
+```
+
+- Buildkit via host system/Docker Compose/K8s
+```
+- name: Set up Docker Buildx
+  uses: docker/setup-buildx-action@v3
+  with:
+    driver: remote
+    endpoint: tcp://buildkitd:1234
+
+- name: Build and push
+  uses: docker/build-push-action@v6
+  with:
+    context: .
+    push: true
+    tags: ghcr.io/${{ github.repository }}:latest
+```
