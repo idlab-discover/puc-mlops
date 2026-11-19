@@ -90,7 +90,7 @@ Next we will create a new workflow, we will call this workflow `release`. This w
 👉 Create a new release workflow. You can start from the workflow template `Publish Docker Container`. 
 
 > [!NOTE]
-> if you start from the workflow template, remove the `Install cosign`, `Extract Docker metadata` and `Sign the published Docker image` steps.
+> if you start from the workflow template, remove the `Install cosign`and `Sign the published Docker image` steps.
 
 The template provides a good start but requires changes to fit our use case. Let's start with the first field in the workflow `on`. This says when the workflow has to run and gives us a example configuration:
 ```yaml
@@ -135,6 +135,12 @@ TODO show them how to check if the workflow works until this point.
 The final step of the release workflow is deploying the latest version of the application. To test this we will deploy the application on a Kubernetes cluster. Running the application on Kubernetes is done by updating a deployment file in your `mlops-deploy-USERNAME` repository. On each release, update the version of the container image and push the changes to the repository.
 
 On the Kubernetes there is a GitOps process running using ArgoCD which will automatically deploy the changes to the cluster.
+
+TODO github apps
+
+TODO move argocd gitops to separate section? extra lab?
+
+### Release Workflow (3): Cleanup
 
 TODO discuss environment cleanup + implications of runner user and leftover files in other locations than working dir
 
