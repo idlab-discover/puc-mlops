@@ -119,12 +119,11 @@ TODO image name will probably only work with all lowercase repo names! testing n
 
 👉 Set the three environment variables.
 
-Actions can consist of multiple interdependent jobs. If you started from the `Publish Docker Container` template, you have a single `build` job, but none of the steps perform any checks on the code and the build process might fail for any number of reasons. To fix this, add a `test` job to the workflow that references a secondary `test` workflow. You can use the `Python application` template as an inspiration on how create a workflow for basic syntax and build checking of a Python application. Jobs can reference each other through the `needs` keyword, requiring them to complete before the current job continues execution.
+Actions can consist of multiple interdependent jobs. If you started from the `Publish Docker Container` template, you have a single `build` job, but none of the steps perform any checks on the code and the build process might fail for any number of reasons. To fix this, add a `test` job to the workflow that references a secondary `test` workflow. You can use the `Python application` template as an inspiration on how create a workflow for basic syntax and build validation of a Python application. Jobs can reference each other through the `needs` keyword, requiring them to complete before the current job continues execution.
 
 👉 Ensure that the `test` workflow runs first and needs to succeed before running the release steps.
 
-TODO login info for harbor?
-TODO current workflow hardcoded the username and password, need to be set via secrets and the changed in the `Log in to container registry` step.
+For basic security reasons, a Docker login step is required in the build job before pushing the image after the build step. For the `Publish Docker Container` workflow, this step is already included, otherwise you can use the `docker/login-action` v3.0.0. In either case, the login credentials need to be updated. To avoid entering your password in the repository itself, be sure to configure your Harbor username and password as GitHub secrets in your account. Account secrets can be referenced in job steps similarly to environment variables.
 
 👉 Set the Harbor login credentials via secrets and use them in the `Log in to container registry` step.
 
