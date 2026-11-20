@@ -116,6 +116,7 @@ The second field is the `env` config. This set the environment variables which c
 
 > [!TIP]
 > Github actions provides contexts that you can use inside the workflow. Contexts are variables and secrets that can be accessed inside a workflow and can for instance be used to inject sensitive information like passwords or runtime config like tokens. The full context reference can be found [here](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#github-context). 
+>
 > One of the contexts is the environment context. You can use the `${{ env.HARBOR_SERVER }}` syntax to inject an environment into the workflow. The other contexts you will need are the `github`, `secrets` and `steps` contexts.
 
 TODO image name will probably only work with all lowercase repo names! testing needed
