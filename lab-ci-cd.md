@@ -119,8 +119,6 @@ The second field is the `env` config. This set the environment variables which c
 >
 > One of the contexts is the environment context. You can use the `${{ env.HARBOR_SERVER }}` syntax to inject an environment into the workflow. The other contexts you will need are the `github`, `secrets` and `steps` contexts.
 
-TODO image name will probably only work with all lowercase repo names! testing needed
-
 👉 Set the three environment variables.
 
 Actions can consist of multiple interdependent jobs. If you started from the `Publish Docker Container` template, you have a single `build` job, but none of the steps perform any checks on the code and the build process might fail for any number of reasons. To fix this, we'll add a job to the workflow that references a secondary `test` workflow. Jobs can reference each other through the `needs` keyword, requiring them to complete before the current job continues execution.
@@ -128,6 +126,11 @@ Actions can consist of multiple interdependent jobs. If you started from the `Pu
 👉 Ensure that the `test` workflow that you created earlier runs first and needs to succeed before running the release steps.
 
 For basic security reasons, a Docker login step is required in the build job before pushing the image after the build step. For the `Publish Docker Container` workflow, this step is already included, otherwise you can use the `docker/login-action` v3.0.0. In either case, the login credentials need to be updated. To avoid entering your password in the repository itself, be sure to configure your Harbor username and password as GitHub secrets in your account. Account secrets can be referenced in job steps similarly to environment variables.
+
+> [!TIP]
+> The full path name of your image must not contain any uppercase letters. for instance the image `mlopslab.ilabt.imec.be:444/library/pucmlops/mlops-app-x:0.0.2` containers no uppercase letters and is a valid name. If you build the image name inside the workflow manually you will need to keep this in mind. Building the image tag manually like so: `${{ env.HARBOR_SERVER }}/${{ env.HARBOR_REPO }}/${{ github.repository }}` might not work if the repository name contains uppercase letters. 
+>
+> If you use the `docker/metadata-action` action this will not be an issue since the action will make the lowercase conversion for you.
 
 👉 Set the Harbor login credentials via secrets and use them in the `Log in to container registry` step.
 
