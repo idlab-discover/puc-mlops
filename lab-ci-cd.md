@@ -110,18 +110,20 @@ This workflow runs on three different events. Firstly, it runs on a set schedule
 
 The second field is the `env` config. This set the environment variables which can be referenced in the workflow steps. We will not use a public container registry such as Dockerhub but use our own hosted Harbor registry located at mlopslab.ilabt.imec.be:444. You will need to set three environment variables:
 - `HARBOR_SERVER`: the url to the Harbor container registry, you can set this to `mlopslab.ilabt.imec.be:444`.
-- `HARBOR_REPO`: TODO what should this be?
+- `HARBOR_REPO`: set this to `library`.
 - `IMAGE_NAME`: use the name of the github repository as the name of the image. 
 
-TODO explain contexts and link to the needed context reference docs: https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#github-context 
+
+> [!TIP]
+> Github actions provides contexts that you can use inside the workflow. Contexts are variables and secrets that can be accessed inside a workflow and can for instance be used to inject sensitive information like passwords or runtime config like tokens. The full context reference can be found [here](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#github-context). 
 
 TODO image name will probably only work with all lowercase repo names! testing needed
 
 👉 Set the three environment variables.
 
-Actions can consist of multiple interdependent jobs. If you started from the `Publish Docker Container` template, you have a single `build` job, but none of the steps perform any checks on the code and the build process might fail for any number of reasons. To fix this, add a `test` job to the workflow that references a secondary `test` workflow. You can use the `Python application` template as an inspiration on how create a workflow for basic syntax and build validation of a Python application. Jobs can reference each other through the `needs` keyword, requiring them to complete before the current job continues execution.
+Actions can consist of multiple interdependent jobs. If you started from the `Publish Docker Container` template, you have a single `build` job, but none of the steps perform any checks on the code and the build process might fail for any number of reasons. To fix this, we'll add a job to the workflow that references a secondary `test` workflow. Jobs can reference each other through the `needs` keyword, requiring them to complete before the current job continues execution.
 
-👉 Ensure that the `test` workflow runs first and needs to succeed before running the release steps.
+👉 Ensure that the `test` workflow that you created earlier runs first and needs to succeed before running the release steps.
 
 For basic security reasons, a Docker login step is required in the build job before pushing the image after the build step. For the `Publish Docker Container` workflow, this step is already included, otherwise you can use the `docker/login-action` v3.0.0. In either case, the login credentials need to be updated. To avoid entering your password in the repository itself, be sure to configure your Harbor username and password as GitHub secrets in your account. Account secrets can be referenced in job steps similarly to environment variables.
 
