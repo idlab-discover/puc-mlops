@@ -158,7 +158,13 @@ The app only needs to be installed on the `mlops-deploy-X` repository and not on
 
 **Workflow**
 
-TODO move argocd gitops to separate section? extra lab?
+Now that we have a way to access another repository from the workflow we can add the following steps to the job:
+- Use the [create-github-app-token](https://github.com/actions/create-github-app-token) action to get a 1 hour token.
+- Use the [checkout](https://github.com/actions/checkout) action to pull the `mlops-deploy-X` repo.
+- Use a yaml parser like [yq](https://github.com/mikefarah/yq) to modify the `deployment.yaml` file.
+- Commit and push the changes to github. You can use simple bash commands for this or use an action.
+
+👉 Implement the job steps described above.
 
 ### Release Workflow (3): Cleanup
 
@@ -211,3 +217,8 @@ jobs:
     push: true
     tags: ghcr.io/${{ github.repository }}:latest
 ```
+
+
+## ARGOCD??
+
+TODO move argocd gitops to separate section? extra lab?
