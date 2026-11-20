@@ -134,9 +134,29 @@ TODO show them how to check if the workflow works until this point.
 
 The final step of the release workflow is deploying the latest version of the application. To test this we will deploy the application on a Kubernetes cluster. Running the application on Kubernetes is done by updating a deployment file in your `mlops-deploy-USERNAME` repository. On each release, update the version of the container image and push the changes to the repository.
 
-On the Kubernetes there is a GitOps process running using ArgoCD which will automatically deploy the changes to the cluster.
+Our release workflow needs to write to a repository it doesn't run in, and by default GitHub doesn't allow that.  Every workflow run gets an automatic GITHUB_TOKEN, but that token only works on the repository the workflow belongs to. It can't clone or push to your manifest repo. So the workflow needs its own credential for the manifest repo, and that's what a GitHub App gives us.
 
-TODO github apps
+**Github App**
+
+A [GitHub App](https://docs.github.com/en/apps/overview) is an identity on GitHub that isn't a person: automation can act as the app, with exactly the permissions it has been given. Github apps are wildly used and you probably already encountered them while browsing repositories. Think of bots that respond to pull requests and services like Dependabot all work with github apps. Security wise they are also built with automation in mind, to quote the docs:
+
+> GitHub Apps use fine-grained permissions, give the user more control over which repositories the app can access, and use short-lived tokens. These properties can harden the security of the app by limiting the damage that could be done if the app's credentials were leaked.
+
+Using a github app requires two steps: registration and installation. During registration you create the app's definition, you name it, set the permissions and create a private key that is used to identify the app when used. The installation is done (for this exercise) on the origination level. The owner of the org approves the app install on the selected repositories. When the release workflow runs, the following things will happen:
+1.  The workflow reads the app's private key from your app repo's secrets.
+2.  The create-github-app-token action uses the key to prove to GitHub that it is your app, and asks for a token for the manifest repo.
+3.  GitHub checks that your app is installed on that repo and returns a token that expires in one hour.
+4.  actions/checkout uses the token to clone the manifest repo, and git push uses it to push the updated `deployment.yaml`.
+
+The app only needs to be installed on the `mlops-deploy-X` repository and not on the `mlops-app-X` repository. The workflow does not need it there since a workflow automatically receives a `GITHUB_TOKEN` variable which already grants permissions to the repository which runs the workflow.
+
+You'll set up the whole thing yourself, except for one approval by the org owner.
+1. **Register an app** under your personal account, with only "Contents: read and write" permission, installable on any account. [Registering a GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app), [Choosing permissions](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app), [Making an app public or private](https://docs.github.com/en/apps/creating-github-apps/setting-up-a-github-app/making-a-github-app-public-or-private).
+2. **Generate a private key** and note the app's client ID. [Managing private keys for GitHub Apps](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/managing-private-keys-for-github-apps).
+3. **Request installation** on the organization, selecting only your manifest repo. The org owner reviews and approves the request. [Requesting a GitHub App from your organization owner](https://docs.github.com/en/apps/using-github-apps/requesting-a-github-app-from-your-organization-owner), [Installing a GitHub App from a third party](https://docs.github.com/en/apps/using-github-apps/installing-a-github-app-from-a-third-party).
+4. **Store the credentials** in your app repo: the client ID as a variable `APP_CLIENT_ID` and the private key as a secret `APP_PRIVATE_KEY`. [Using secrets in GitHub Actions](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions), [Variables](https://docs.github.com/en/actions/learn-github-actions/variables).
+
+
 
 TODO move argocd gitops to separate section? extra lab?
 
