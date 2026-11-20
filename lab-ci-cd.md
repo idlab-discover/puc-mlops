@@ -134,7 +134,7 @@ TODO show them how to check if the workflow works until this point.
 
 The final step of the release workflow is deploying the latest version of the application. To test this we will deploy the application on a Kubernetes cluster. Running the application on Kubernetes is done by updating a deployment file in your `mlops-deploy-USERNAME` repository. On each release, update the version of the container image and push the changes to the repository.
 
-Our release workflow needs to write to a repository it doesn't run in, and by default GitHub doesn't allow that.  Every workflow run gets an automatic GITHUB_TOKEN, but that token only works on the repository the workflow belongs to. It can't clone or push to your manifest repo. So the workflow needs its own credential for the manifest repo, and that's what a GitHub App gives us.
+Our release workflow needs to write to a repository it doesn't run in, and by default GitHub doesn't allow that.  Every workflow run gets an automatic `GITHUB_TOKEN`, but that token only works on the repository the workflow belongs to. It can't clone or push to your manifest repo. So the workflow needs its own credential for the manifest repo, and that's what a GitHub App gives us.
 
 **Github App**
 
@@ -161,7 +161,7 @@ The app only needs to be installed on the `mlops-deploy-X` repository and not on
 Now that we have a way to access another repository from the workflow we can add the following steps to the job:
 - Use the [create-github-app-token](https://github.com/actions/create-github-app-token) action to get a 1 hour token.
 - Use the [checkout](https://github.com/actions/checkout) action to pull the `mlops-deploy-X` repo.
-- Use a yaml parser like [yq](https://github.com/mikefarah/yq) to modify the `deployment.yaml` file.
+- Use a yaml processor action like [yq](https://github.com/mikefarah/yq) to modify the `deployment.yaml` file.
 - Commit and push the changes to github. You can use simple bash commands for this or use an action.
 
 👉 Implement the job steps described above.
