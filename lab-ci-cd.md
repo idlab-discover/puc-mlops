@@ -243,9 +243,8 @@ jobs:
           buildah push --storage-driver=vfs "ghcr.io/${{ github.repository }}:latest"
 ```
 
-For enterprise environments, the concept can be taken further by using an external, dedicated image building service such as Buildkit. The necessary actions are provided by Docker: the example below uses `docker/setup-buildx-action` to configure the workflow to build an image on a Buildkit installation. 
+For enterprise environments, the concept can be taken further by using an external, dedicated image building service such as BuildKit. The necessary actions are provided by Docker: the example below uses `docker/setup-buildx-action` to configure the workflow to build an image on a BuildKit installation. 
 
-- Buildkit via host system/Docker Compose/K8s
 ```
 - name: Set up Docker Buildx
   uses: docker/setup-buildx-action@v3
@@ -261,9 +260,13 @@ For enterprise environments, the concept can be taken further by using an extern
     tags: ghcr.io/${{ github.repository }}:latest
 ```
 
-Although this option offers optimal build isolation and security (if properly configured), it requires a lot more setup. There are a number of options to run Buildkit: 
+Although this option offers optimal build isolation and security (if properly configured), it requires a lot more setup. There are a number of options to run BuildKit, although discussing them in detail is out of the scope of this session: 
 
-- In a Docker Compose setup, buildkitd runs as a sidecar container alongside the self-hosted runner:
+- In a Docker Compose setup, buildkitd runs as a sidecar container alongside the self-hosted runner. Incoming workflows are redirected to the sidecar through Docker Compose networking, where they are executed in the isolated environment.
+- If the runner is running in a Kubernetes pod (scalable!), the buildx setup step can use its Service Account to spawn a dedicated BuildKit pod and use dynamic pod tunneling through the Kubernetes API itself to communicate over gRPC to build the image in the BuildKit pod.
+- More classically, both runner and BuildKit pods are already running in Kubernetes. Runners communicate with BuildKit as a Kubernetes Service, e.g., tcp://buildkitd.<namespace>.svc:1234 (authenticated with mTLS certs), or when BuildKit is configured to use its own caching mechanisms, directly over pod networking in the same namespace using kube-pod://<pod-name>. More information about these limitations and communication options is available at https://github.com/moby/buildkit/tree/master/examples/kubernetes 
+
+The diagram below summarizes the build flows for all the discussed options: 
 
 ```mermaid
 ---
