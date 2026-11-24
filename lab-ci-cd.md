@@ -175,12 +175,26 @@ Now that we have a way to access another repository from the workflow we can add
 
 ### Release Workflow (3): Cleanup
 
-TODO discuss environment cleanup + implications of runner user and leftover files in other locations than working dir
+**Runner security and workflow cleanup** 
 
-### Self-hosted runner security
-TODO:
-- Minimize use of files outside the working directory, even ~/
-- Cleanup job/step
+By default, self-hosted runners run workflows directly on the host, unless deployed in special environments (which we'll see below). This brings a number of security considerations to mind:
+- The runner executes workflows and possibly code from an external source, so its user should have access to necessary build tools, and nothing more. Filesystem and any other access should be as restricted as possible. In this case, our runner needs Docker access so we added it to the Docker group to use docker.sock.
+- Workflows execute within a workspace directory. But even with restricted filesystem access, the runner user will still have access to its home directory ~/<user>, which is read-write accessible from workflows. Depending on the user, several directories may also be available for use within the workflow. To avoid corruption, data leaks, and cross-build issues, the workflow should always include a cleanup step which at the very least cleans up any non-workspace files after build, or parts of the workspace after relevant actions (for example, ~/.ssh in case of SSH git operations). Luckily, a marketplace action exists that does some of the work for you, and it can be included between any steps that need cleanup before proceeding: https://github.com/mickem/clean-after-action
+
+```
+actions/clean-up-workspace
+  jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+    - uses: mickem/clean-up-action@v2
+    - uses: actions/checkout@v2
+    - uses: actions/cache@v4
+    # ....
+```
+
+**Runner and workflow isolation**
+
 - Build images?
 - Compare DooD, Buildah, Buildkit
 - Running in build container: change example code below for our deployment
