@@ -195,9 +195,29 @@ actions/clean-up-workspace
 
 **Runner and workflow isolation**
 
-- Build images?
-- Compare DooD, Buildah, Buildkit
-- Running in build container: change example code below for our deployment
+Isolating the runner and workflows can solve many of the previous issues. The easiest and most obvious way to do this is by running workflows themselves in a Docker container, which can be specified from the workflow itself: https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/run-jobs-in-a-container 
+Be careful though, this still allows other workflows to run on the host itself, so the isolation depends on proper workflow construction. Also, depending on the type of workflow this method still needs to provide the container some access to host software or systems. For example, our workflows require Docker access, so this approach results in Docker-outside-of-Docker (DooD), where the runner mounts /var/run/docker.sock into a workflow's container so it can build its own images. The `container` keyword also allows you to specify Docker credentials for runner images from private repositories, additional volume mounts, etc. 
+
+```
+jobs:
+  container-test-job:
+    runs-on: ubuntu-latest
+    container:
+      image: node:18
+      env:
+        NODE_ENV: development
+      ports:
+        - 80
+      volumes:
+        - my_docker_volume:/volume_mount
+      options: --cpus 1
+    steps:
+      - name: Check for dockerenv file
+        run: (ls /.dockerenv && echo Found dockerenv) || (echo No dockerenv)
+```
+
+A slightly more isolated version of this concept is to use a build container that uses Buildah internally, eliminating the need for a host Docker access. Although existing deployments need to be modified to Buildah syntax, this option provides excellent workflow isolation at minimal infrastructure and setup cost. Buildah verbs are similar to docker, as shown in the image below to log in and push images to a Github container registry:
+
 ```
 jobs:
   build:
@@ -223,6 +243,8 @@ jobs:
           buildah push --storage-driver=vfs "ghcr.io/${{ github.repository }}:latest"
 ```
 
+For enterprise environments, the concept can be taken further by using an external, dedicated image building service such as Buildkit. The necessary actions are provided by Docker: the example below uses `docker/setup-buildx-action` to configure the workflow to build an image on a Buildkit installation. 
+
 - Buildkit via host system/Docker Compose/K8s
 ```
 - name: Set up Docker Buildx
@@ -237,6 +259,38 @@ jobs:
     context: .
     push: true
     tags: ghcr.io/${{ github.repository }}:latest
+```
+
+Although this option offers optimal build isolation and security (if properly configured), it requires a lot more setup. There are a number of options to run Buildkit: 
+
+- In a Docker Compose setup, buildkitd runs as a sidecar container alongside the self-hosted runner:
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+    Workflow["Self-hosted runner"]
+
+    DooD["1. Build Container (DooD)"]
+    Buildah["2. Buildah Container"]
+    BuildKit["3. BuildKit"]
+
+    DooD ~~~ Buildah ~~~ BuildKit
+
+    Workflow --> |container:|DooD
+    Workflow --> |image:buildah|Buildah
+    Workflow --> |setup-buildx-action|BuildKit
+
+    DooD --> |docker.sock|Host["Host Docker"]
+    Buildah --> Registry["Container Registry"]
+    BuildKit --> |"Docker compose"|Compose["BuildKit sidecar"]
+    BuildKit --> |"K8s API"|Pod["Dedicated pod"]
+    BuildKit --> |"K8s service ingress"|K8s["K8s Buildkit service"]
+    Compose --> Registry
+    Pod --> Registry
+    K8s --> Registry
 ```
 
 
