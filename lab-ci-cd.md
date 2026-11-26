@@ -134,6 +134,7 @@ For basic security reasons, a Docker login step is required in the build job bef
 
 👉 Set the Harbor login credentials via secrets and use them in the `Log in to container registry` step.
 
+TODO tell them where to find the harbor credentials
 TODO show them how to check if the workflow works until this point.
 
 
