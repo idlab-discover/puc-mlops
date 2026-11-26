@@ -1,6 +1,6 @@
 # Docker containers introduction
 
-In this introduction you will learn some basic docker commands that are good to master. They will help you complete the coming lab sessions. They will also give you a primer into this technology, which will certainly be useful in the future.
+In this introduction you will learn some basic docker commands that are good to master.
 
 ## Terminology
 
