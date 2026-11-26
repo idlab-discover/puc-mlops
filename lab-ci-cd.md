@@ -296,8 +296,3 @@ flowchart LR
     Pod --> Registry
     K8s --> Registry
 ```
-
-
-## ARGOCD??
-
-TODO move argocd gitops to separate section? extra lab?
