@@ -135,8 +135,22 @@ For basic security reasons, a Docker login step is required in the build job bef
 👉 Set the Harbor login credentials via secrets and use them in the `Log in to container registry` step.
 
 TODO tell them where to find the harbor credentials
-TODO show them how to check if the workflow works until this point.
 
+You can check whether your actions are properly triggered in Github's action menu. This lists all workflow runs by default, although you can filter by workflow name in the left menu. Clicking on any run shows the full details of all steps, and allows you to go through the logs to find any issues.
+
+![Actions Menu &  Build List](./images/actionsmenu.png)
+
+In the following run, for example, the publish stage failed with a generic Docker error code. Clicking on the "publish" step in the overview on top will show the full logs for that step, including stack traces.
+
+![Failed Build](./images/actionsfailedbuild.png)
+
+If your build process is completely successful up to this point, you should be able to log in to Harbor and see your image as shown in the screenshot below. To log in to Harbor and see this menu:
+- Open https://mlopslab.ilabt.imec.be:444/ and use the login credentials from your assignment repository
+- Go to the "Projects" menu
+- Select the "library" project
+- Check the list to see if your image is uploaded
+
+![Harbor Library Contents](./images/harborlibrary.png)
 
 ### Release Workflow (2): Deploying the application
 
