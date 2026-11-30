@@ -128,7 +128,7 @@ Actions can consist of multiple interdependent jobs. If you started from the `Pu
 For basic security reasons, a Docker login step is required in the build job before pushing the image after the build step. For the `Publish Docker Container` workflow, this step is already included, otherwise you can use the `docker/login-action` v3.0.0. In either case, the login credentials need to be updated. To avoid entering your password in the repository itself, be sure to configure your Harbor username and password as GitHub secrets in your account. Account secrets can be referenced in job steps similarly to environment variables.
 
 > [!TIP]
-> The full path name of your image must not contain any uppercase letters. for instance the image `mlopslab.ilabt.imec.be:444/library/pucmlops/mlops-app-x:0.0.2` containers no uppercase letters and is a valid name. If you build the image name inside the workflow manually you will need to keep this in mind. Building the image tag manually like so: `${{ env.HARBOR_SERVER }}/${{ env.HARBOR_REPO }}/${{ github.repository }}` might not work if the repository name contains uppercase letters. 
+> The full path name of your image must not contain any uppercase letters. for instance the image `mlopslab.ilabt.imec.be:444/library/pucmlops/mlops-app-x:0.0.2` contains no uppercase letters and is a valid name. If you build the image name inside the workflow manually you will need to keep this in mind. Building the image tag manually like so: `${{ env.HARBOR_SERVER }}/${{ env.HARBOR_REPO }}/${{ github.repository }}` might not work if the repository name contains uppercase letters. 
 >
 > If you use the `docker/metadata-action` action this will not be an issue since the action will make the lowercase conversion for you.
 
