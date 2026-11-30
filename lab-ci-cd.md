@@ -162,7 +162,7 @@ A [GitHub App](https://docs.github.com/en/apps/overview) is an identity on GitHu
 
 > GitHub Apps use fine-grained permissions, give the user more control over which repositories the app can access, and use short-lived tokens. These properties can harden the security of the app by limiting the damage that could be done if the app's credentials were leaked.
 
-Using a github app requires two steps: registration and installation. During registration you create the app's definition, you name it, set the permissions and create a private key that is used to identify the app when used. The installation is done (for this exercise) on the origination level. The owner of the org approves the app install on the selected repositories. When the release workflow runs, the following things will happen:
+Using a github app requires two steps: registration and installation. During registration you create the app's definition, you name it, set the permissions and create a private key that is used to identify the app when used. The installation is done (for this exercise) on the organization level. The owner of the org approves the app install on the selected repositories. When the release workflow runs, the following things will happen:
 1.  The workflow reads the app's private key from your app repo's secrets.
 2.  The create-github-app-token action uses the key to prove to GitHub that it is your app, and asks for a token for the manifest repo.
 3.  GitHub checks that your app is installed on that repo and returns a token that expires in one hour.
