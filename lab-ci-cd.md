@@ -194,7 +194,7 @@ By default, self-hosted runners run workflows directly on the host, unless deplo
 - The runner executes workflows and possibly code from an external source, so its user should have access to necessary build tools, and nothing more. Filesystem and any other access should be as restricted as possible. In this case, our runner needs Docker access so we added it to the Docker group to use docker.sock.
 - Workflows execute within a workspace directory. But even with restricted filesystem access, the runner user will still have access to its home directory ~/<user>, which is read-write accessible from workflows. Depending on the user, several directories may also be available for use within the workflow. To avoid corruption, data leaks, and cross-build issues, the workflow should always include a cleanup step which at the very least cleans up any non-workspace files after build, or parts of the workspace after relevant actions (for example, ~/.ssh in case of SSH git operations). Luckily, a marketplace action exists that does some of the work for you, and it can be included between any steps that need cleanup before proceeding: https://github.com/mickem/clean-after-action
 
-```
+```yaml
 actions/clean-up-workspace
   jobs:
   build:
@@ -211,7 +211,7 @@ actions/clean-up-workspace
 Isolating the runner and workflows can solve many of the previous issues. The easiest and most obvious way to do this is by running workflows themselves in a Docker container, which can be specified from the workflow itself: https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/run-jobs-in-a-container 
 Be careful though, this still allows other workflows to run on the host itself, so the isolation depends on proper workflow construction. Also, depending on the type of workflow this method still needs to provide the container some access to host software or systems. For example, our workflows require Docker access, so this approach results in Docker-outside-of-Docker (DooD), where the runner mounts /var/run/docker.sock into a workflow's container so it can build its own images. The `container` keyword also allows you to specify Docker credentials for runner images from private repositories, additional volume mounts, etc. 
 
-```
+```yaml
 jobs:
   container-test-job:
     runs-on: ubuntu-latest
@@ -231,7 +231,7 @@ jobs:
 
 A slightly more isolated version of this concept is to use a build container that uses Buildah internally, eliminating the need for a host Docker access. Although existing deployments need to be modified to Buildah syntax, this option provides excellent workflow isolation at minimal infrastructure and setup cost. Buildah verbs are similar to docker, as shown in the image below to log in and push images to a Github container registry:
 
-```
+```yaml
 jobs:
   build:
     runs-on: self-hosted
@@ -258,7 +258,7 @@ jobs:
 
 For enterprise environments, the concept can be taken further by using an external, dedicated image building service such as BuildKit. The necessary actions are provided by Docker: the example below uses `docker/setup-buildx-action` to configure the workflow to build an image on a BuildKit installation. 
 
-```
+```yaml
 - name: Set up Docker Buildx
   uses: docker/setup-buildx-action@v3
   with:
