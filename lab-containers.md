@@ -97,31 +97,27 @@ scrape_configs:
   - job_name: 'node'
     static_configs:
       - targets: ['node-exporter:9100']
-  - job_name: 'cadvisor'
-    static_configs:
-      - targets: ['cadvisor:8080']
 ```
 
 Now you are all set to start with the next section, keep working in this root directory.
 
 > [!IMPORTANT]  
-> For this lab you should be located in your root directory. This is the folder which contains the prometheus.yml file!
+> For this exercise you should be located in your root directory. This is the folder which contains the prometheus.yml file!
 
 ### Overview
 
-To showcase the power of Docker we will set up a quick monitoring system. It will use 4 services:
+To showcase the power of Docker we will set up a quick monitoring system. It will use 3 services:
 - **Prometheus Node exporter**: collects and exposes hardware and OS metrics
-- **Prometheus Container exporter**: collects and exposes container metrics
 - **Prometheus**: a database that stores time series metrics
 - **Grafana**: a dashboard solution that allows us to quickly visualize all captured metrics
 
-**Prometheus Node exporter** will give us a lot of information about the underlying system. **Prometheus container exporter** will give us more information about running Docker containers. All these metrics are stored in the **Prometheus** database. **Grafana** will be our tool to visualize all of this.
+**Prometheus Node exporter** will give us a lot of information about the underlying system. All these metrics are stored in the **Prometheus** database. **Grafana** will be our tool to visualize all of this.
 
-Installing and configuring these 4 services would take quite some time if we were to do this by following the classic installation instructions for each service. In addition our local machines would be polluted with config files, install directories and log files from said applications. By deploying these applications using containers and Docker, setup and cleanup are both quicker and more efficient.
+Installing and configuring these 3 services would take quite some time if we were to do this by following the classic installation instructions for each service. In addition our local machines would be polluted with config files, install directories and log files from said applications. By deploying these applications using containers and Docker, setup and cleanup are both quicker and more efficient.
 
 ### Setup
 
-We will now set up this system by bringing up 4 individual Docker containers and a virtual network. This will help you understand how these Docker containers work individually and communicate with each other.
+We will now set up this system by bringing up 3 individual Docker containers and a virtual network. This will help you understand how these Docker containers work individually and communicate with each other.
 
 1. **User-defined network**
 
@@ -136,33 +132,20 @@ If you want to know more about the different network types: [docker network driv
 
 Use the following command to start a Node exporter container from its image. The Prometheus Node Exporter Docker image can be found on [Docker Hub](https://hub.docker.com/r/prom/node-exporter). We will use the Docker CLI command to tell the Docker Daemon that we want to run a container made from that image. The Docker Daemon will *pull* (read: download) that image onto our system, if we don't have it yet.
 ```
-docker run -d --name node-exporter --network my_network prom/node-exporter:v1.8.2
+docker run -d --name node-exporter --network my_network prom/node-exporter:v1.9.1
 ```
 - `-d` Makes it run in detached mode, meaning it runs in the background.
 - `--name [name]` Give the container a name that can be used as a handle.
 - `--network [name]` Connect to the network with the given name.
 
 > [!NOTE] 
-> Remember the syntax of a docker image: prom is the ownerPath, node-exporter the imageName, and v1.8.2 the tag. The repository part is empty, thus defaults to Docker Hub.
+> Remember the syntax of a docker image: prom is the ownerPath, node-exporter the imageName, and v1.9.1 the tag. The repository part is empty, thus defaults to Docker Hub.
 
-3. **Google cAdvisor**
-
-To scrape some docker container metrics, we will also install cAdvisor. This docker image requires more complicated arguments to run, but you can just copy paste the command. The cAdvisor image can also be found on [GitHub](https://github.com/google/cadvisor).
-```
-docker run -v /:/rootfs:ro -v /var/run:/var/run:rw -v /sys:/sys:ro -v /var/lib/docker/:/var/lib/docker:ro --network my_network -d --name=cadvisor gcr.io/cadvisor/cadvisor:v0.50.0
-```
-- `-d` Makes it run in detached mode, meaning it runs in the background.
-- `--name [name]` Give the container a name that can be used as a handle.
-- `--network [name]` Connect to the network with the given name.
-- `-v [localPath]:[remotePath]:[mode]` Mount a local path onto a remote path (as explained above with *docker volumes*).
-
-cAdvisor collects metrics of running containers. We mount several system files (see `-v` options) from which cAdvisor gathers the required container metrics.
-
-4. **Prometheus**
+3. **Prometheus**
 
 Next, we will set up the Prometheus instance. The Prometheus [Docker image](https://hub.docker.com/r/prom/prometheus) can be found on Docker Hub. Again, use the following Docker cli command:
 ```
-docker run -d --name prometheus -p 9090:9090 --network my_network -v "$(pwd)/prometheus.yml:/etc/prometheus/prometheus.yml" prom/prometheus:v2.54.1
+docker run -d --name prometheus -p 9090:9090 --network my_network -v "$(pwd)/prometheus.yml:/etc/prometheus/prometheus.yml" prom/prometheus:v3.6.0
 ```
 - `-d` Makes it run in detached mode, meaning it runs in the background.
 - `--name [name]` Give the container a name that can be used as a handle.
@@ -170,12 +153,12 @@ docker run -d --name prometheus -p 9090:9090 --network my_network -v "$(pwd)/pro
 - `--network` Connect to the network with the given name.
 - `-v [localPath]:[remotePath]:[mode]` Mount a local path into a remote path (as explained above with docker volumes). Here we use this to mount our prometheus config file onto the expected config path of the container.
 
-5. **Grafana**
+4. **Grafana**
 
 Our final piece of the setup is Grafana. This is a dashboard solution that allows us to connect with many different data sources, Prometheus being one of them. We will use it to graph our data in a simple monitoring dashboard.
 
 ```
-docker run -d --name grafana -p 3000:3000 --network my_network grafana/grafana:11.2.1
+docker run -d --name grafana -p 3000:3000 --network my_network grafana/grafana:12.2.0
 ```
 - `-d` Makes it run in detached mode, meaning it runs in the background.
 - `--name [name]` Give the container a name that can be used as a handle.
@@ -198,16 +181,16 @@ docker run -d --name grafana -p 3000:3000 --network my_network grafana/grafana:1
 **Importing the monitoring dashboard**
 - Open from the sidebar Menu: **Dashboards**.
 - Click the dropdown button **New** > **Import**.
-- In the input box Grafana.com dashboard URL or ID fill in the following id: `17041` and click **Load**. *This will download our dashboard from [grafana.com](https://grafana.com/grafana/dashboards/17041-system-docker-monitoring/)*.
+- In the input box Grafana.com dashboard URL or ID fill in the following id: `24191` and click **Load**. *This will download our dashboard from [grafana.com](https://grafana.com/api/dashboards/24191/revisions/1)*.
 - Now just add our Prometheus instance in the Prometheus selection box and click **Import**.
 
 That's it, you now have a dashboard connected to our metrics in Prometheus.
 
 ## Docker Compose
 
-In the previous step you've manually set up 4 containers and a network, and made them work together. While this is definitely an improvement over regular OS installs of these services, it still is quite a bit of work setting these up (and tearing them down).
+In the previous step you've manually set up 3 containers and a network, and made them work together. While this is definitely an improvement over regular OS installs of these services, it still is quite a bit of work setting these up (and tearing them down).
 
-This is where **Docker Compose** comes in. It allows us to write a simple *docker-compose.yml* (YAML) file that describes each of our services. Once this file is in place, you can just execute `docker-compose up` and all the services will start. If you want to bring them down, a simple `docker-compose down` is all it takes. We will now do this for our 4 services, but first make sure all running containers are stopped.
+This is where **Docker Compose** comes in. It allows us to write a simple *docker-compose.yml* (YAML) file that describes each of our services. Once this file is in place, you can just execute `docker compose up` and all the services will start. If you want to bring them down, a simple `docker compose down` is all it takes. We will now do this for our 3 services, but first make sure all running containers are stopped.
 
 > [!NOTE] 
 > Use `docker ps -a` to list all existing containers and `docker rm -f [container]` to force delete the containers (even if they are running). If you do not delete them, Docker will complain that containers with the same name already exist. We can also remove the created network with `docker network rm [network]`.
@@ -238,50 +221,21 @@ Now let's define the first service: node_exporter.
 ```yaml
 services:
   node-exporter:
-    image: prom/node-exporter:v1.8.2
+    image: prom/node-exporter:v1.9.1
 ```
 
 - `image`: the Docker image to use.
 
-**Service 2: cAdvisor**
-
-Adding cAdvisor will be similar, but now we have one more command to express in the docker-compose file: volume mounts.
-```yaml
-services:
-  node-exporter:
-    image: prom/node-exporter:v1.8.2
-
-  cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.50.0
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:rw
-      - /sys:/sys:ro
-      - /var/lib/docker/:/var/lib/docker:ro
-```
-
-- `image`: the Docker image to use.
-- `volumes`: array defining all volume mounts.
-
-**Service 3: Prometheus**
+**Service 2: Prometheus**
 
 Adding Prometheus is very similar, but it adds the concept of port bindings. This is needed to be able to bind the [9090 port to our localhost](http://localhost:9090/) (for when you want to interact with Prometheus from its interface).
 
 ```yaml
 services:
   node-exporter:
-    image: prom/node-exporter:v1.8.2
-
-  cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.50.0
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:rw
-      - /sys:/sys:ro
-      - /var/lib/docker/:/var/lib/docker:ro
-
+    image: prom/node-exporter:v1.9.1
   prometheus:
-    image: prom/prometheus:v2.54.1
+    image: prom/prometheus:v3.6.0
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
@@ -292,32 +246,24 @@ services:
 - `volumes`: array defining all volume mounts.
 - `ports`: array of port mappings. (`[hostPort]:[containerPort]`)
 
-**Service 4: Grafana**
+**Service 3: Grafana**
 
 The last service to add is Grafana, and this should speak for itself by now.
 
 ```yaml
- services: 
+services:
   node-exporter:
-    image: prom/node-exporter:v1.8.2
-
-  cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.50.0
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:rw
-      - /sys:/sys:ro
-      - /var/lib/docker/:/var/lib/docker:ro
+    image: prom/node-exporter:v1.9.1
 
   prometheus:
-    image: prom/prometheus:v2.54.1
+    image: prom/prometheus:v3.6.0
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
       - 9090:9090
 
   grafana:
-    image: grafana/grafana:11.2.1
+    image: grafana/grafana:12.2.0
     ports:
       - 3000:3000
 ```
@@ -327,7 +273,7 @@ The last service to add is Grafana, and this should speak for itself by now.
 So now we got all services defined, this is how you start everything:
 
 ```
-docker-compose up -d
+docker compose up -d
 ```
 
 This will start all services and create the network if it did not exist. If the images are not downloaded yet, they will be pulled first. The `-d` trigger makes them all run detached.
@@ -335,7 +281,7 @@ This will start all services and create the network if it did not exist. If the 
 If you want to inspect the log output of a service, for instance Prometheus, try this:
 
 ```
-docker-compose logs prometheus
+docker compose logs prometheus
 ```
 
 Use the optional `-f` trigger to tail the log. (`docker-compose logs -f prometheus`, `ctrl+c` to break out again).
@@ -343,7 +289,7 @@ Use the optional `-f` trigger to tail the log. (`docker-compose logs -f promethe
 If you want to bring everything down, use:
 
 ```
-docker-compose down
+docker compose down
 ```
 
 **Data Persistence with Volumes**
@@ -366,27 +312,27 @@ Here we define two new volumes which we can bind to our grafana and prometheus c
 - Bind `grafana-data` to `/var/lib/grafana` of the Grafana container.
 
 ```yaml
-  prometheus:
-    image: prom/prometheus:v2.54.1
-    volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
-      - prometheus-data:/prometheus
-    ports:
-      - 9090:9090
+prometheus:
+  image: prom/prometheus:v3.6.0
+  volumes:
+    - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    - prometheus-data:/prometheus
+  ports:
+    - 9090:9090
 
-  grafana:
-    image: grafana/grafana:11.2.1
-    ports:
-      - 3000:3000
-    volumes:
-      - grafana-data:/var/lib/grafana
+grafana:
+  image: grafana/grafana:12.2.0
+  ports:
+    - 3000:3000
+  volumes:
+    - grafana-data:/var/lib/grafana
 ```
 
 Now when we bring our services up, we can see them running with `docker ps` and we can also see our volumes through `docker volume ls` (we can also inspect all this through the Docker Desktop GUI).
 
 Now when we bring our services down or restart them, you'll see that data gets persisted. You can now easily start building out your docker monitoring deployment and start and stop it when needed, without having to re-import dashboards/settings/etc.
 
-*Optionally if you do want to wipe your data, you can use `docker-compose down -v` , this will delete all named volumes (and thus clear your Prometheus database and delete your Grafana configuration and dashboards). If you are curious to learn more about (named) volumes: [docker volumes](https://docs.docker.com/storage/volumes/)*
+*Optionally if you do want to wipe your data, you can use `docker compose down -v` , this will delete all named volumes (and thus clear your Prometheus database and delete your Grafana configuration and dashboards). If you are curious to learn more about (named) volumes: [docker volumes](https://docs.docker.com/storage/volumes/)*
 
 **Summary**
 With that you should now have a general understanding of Docker and Docker Compose. You can easily see how you can quickly set up different services on your development machine using Docker Compose and bring them down without any effort. This is very useful in many cases:
@@ -399,20 +345,12 @@ With that you should now have a general understanding of Docker and Docker Compo
 Final Docker Compose file
 
 ```yaml
-services: 
+services:
   node-exporter:
-    image: prom/node-exporter:v1.8.2
-
-  cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.50.0
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:rw
-      - /sys:/sys:ro
-      - /var/lib/docker/:/var/lib/docker:ro
+    image: prom/node-exporter:v1.9.1
 
   prometheus:
-    image: prom/prometheus:v2.54.1
+    image: prom/prometheus:v3.6.0
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
       - prometheus-data:/prometheus
@@ -420,7 +358,7 @@ services:
       - 9090:9090
 
   grafana:
-    image: grafana/grafana:11.2.1
+    image: grafana/grafana:12.2.0
     ports:
       - 3000:3000
     volumes:
