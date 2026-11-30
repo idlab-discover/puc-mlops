@@ -134,8 +134,6 @@ For basic security reasons, a Docker login step is required in the build job bef
 
 👉 Set the Harbor login credentials via secrets and use them in the `Log in to container registry` step.
 
-TODO tell them where to find the harbor credentials
-
 You can check whether your actions are properly triggered in Github's action menu. This lists all workflow runs by default, although you can filter by workflow name in the left menu. Clicking on any run shows the full details of all steps, and allows you to go through the logs to find any issues.
 
 ![Actions Menu &  Build List](./images/actionsmenu.png)
