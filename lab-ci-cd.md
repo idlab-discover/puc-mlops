@@ -158,7 +158,7 @@ Our release workflow needs to write to a repository it doesn't run in, and by de
 
 **Github App**
 
-A [GitHub App](https://docs.github.com/en/apps/overview) is an identity on GitHub that isn't a person: automation can act as the app, with exactly the permissions it has been given. Github apps are wildly used and you probably already encountered them while browsing repositories. Think of bots that respond to pull requests and services like Dependabot all work with github apps. Security wise they are also built with automation in mind, to quote the docs:
+A [GitHub App](https://docs.github.com/en/apps/overview) is an identity on GitHub that isn't a person: automation can act as the app, with exactly the permissions it has been given. Github apps are widely used and you probably already encountered them while browsing repositories. Think of bots that respond to pull requests and services like Dependabot all work with github apps. Security wise they are also built with automation in mind, to quote the docs:
 
 > GitHub Apps use fine-grained permissions, give the user more control over which repositories the app can access, and use short-lived tokens. These properties can harden the security of the app by limiting the damage that could be done if the app's credentials were leaked.
 
