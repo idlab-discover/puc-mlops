@@ -181,7 +181,7 @@ docker run -d --name grafana -p 3000:3000 --network my_network grafana/grafana:1
 **Importing the monitoring dashboard**
 - Open from the sidebar Menu: **Dashboards**.
 - Click the dropdown button **New** > **Import**.
-- In the input box Grafana.com dashboard URL or ID fill in the following id: `24191` and click **Load**. *This will download our dashboard from [grafana.com](https://grafana.com/api/dashboards/24191/revisions/1)*.
+- In the input box Grafana.com dashboard URL or ID fill in the following id: `24191` and click **Load**. *This will download our dashboard from [grafana.com](https://grafana.com/api/dashboards/24191)*.
 - Now just add our Prometheus instance in the Prometheus selection box and click **Import**.
 
 That's it, you now have a dashboard connected to our metrics in Prometheus.
