@@ -4,6 +4,9 @@ This repository contains the necessary files to run the lab session about (Docke
 
 ## Getting started
 
+The workshop has two parts:
+1. [Containers](https://github.com/idlab-discover/puc-mlops/blob/main/lab-containers.md)
+2. [CI/CD](https://github.com/idlab-discover/puc-mlops/blob/main/lab-ci-cd.md)
 
 ## Copyright
 
